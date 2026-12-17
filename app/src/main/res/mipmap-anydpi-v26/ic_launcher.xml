@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Configuração do ícone adaptativo principal do aplicativo Conta Justa.
+    Combina a camada de fundo e a camada frontal para se adaptar a qualquer formato de launcher.
+-->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Camada de fundo esmeralda -->
+    <background android:drawable="@drawable/ic_launcher_background" />
+    <!-- Camada frontal com a comanda e o símbolo de divisão -->
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <!-- Camada monocromática para ícones temáticos do Android 13+ (Material You) -->
+    <monochrome android:drawable="@drawable/ic_launcher_foreground" />
+</adaptive-icon>

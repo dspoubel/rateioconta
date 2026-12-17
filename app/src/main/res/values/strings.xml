@@ -1,0 +1,75 @@
+<resources>
+    <!-- Define o nome do aplicativo exibido no ícone do Android e nas barras de título -->
+    <string name="app_name">Conta Justa</string>
+    <string name="title_tables">Mesas</string>
+    <string name="new_table">Nova Mesa</string>
+    <string name="table_name_hint">Nome ou número da mesa (ex: Mesa 01)</string>
+    <string name="btn_create">Criar</string>
+    <string name="btn_cancel">Cancelar</string>
+    <string name="empty_tables">Nenhuma mesa cadastrada. Clique em + para iniciar.</string>
+    <string name="delete_table">Excluir mesa</string>
+
+    <!-- Menu Principal da Mesa -->
+    <string name="menu_register_people">Cadastro de Pessoas</string>
+    <string name="menu_add_expense">Lançar Despesas</string>
+    <string name="menu_split_bill">Ratear Conta</string>
+
+    <!-- Cadastro de Pessoas -->
+    <string name="label_name">Nome:</string>
+    <string name="hint_person_name">Digite o nome do cliente</string>
+    <string name="btn_register">Cadastrar</string>
+    <string name="people_at_table">Pessoas nesta mesa:</string>
+    <string name="error_empty_name">Informe um nome válido.</string>
+    <string name="msg_person_added">Cliente adicionado à mesa!</string>
+
+    <!-- Remover Pessoas da mesa -->
+    <string name="confirm_delete_person_title">Remover Pessoa da Mesa</string>
+    <string name="confirm_delete_person_blocked">Não é possível remover %1$s porque há %2$d despesa(s) individual(is) vinculada(s) a esta pessoa. Exclua essas despesas primeiro.</string>
+    <string name="confirm_delete_person_simple">Deseja remover %1$s desta mesa?</string>
+    <string name="btn_remove">Remover</string>
+    <string name="btn_ok">OK</string>
+
+    <!-- Lançar Despesas -->
+    <string name="label_amount">Valor:</string>
+    <string name="hint_amount">0,00</string>
+    <string name="label_shared_expense">Despesa Compartilhada</string>
+    <string name="label_who_pays">Quem Paga:</string>
+    <string name="btn_add_expense">Adicionar Despesa</string>
+    <string name="error_invalid_amount">Informe um valor maior que zero.</string>
+    <string name="error_no_person_selected">Cadastre e selecione uma pessoa.</string>
+    <string name="msg_expense_added">Despesa lançada com sucesso!</string>
+    <string name="expenses_list_title">Despesas Lançadas:</string>
+    <string name="shared_label">Compartilhada</string>
+
+    <!-- Rateio -->
+    <string name="total_bill">Total da Mesa: %1$s</string>
+    <string name="empty_split">Cadastre pessoas e lance despesas para visualizar o rateio.</string>
+
+    <string name="split_expenses_details_title">Detalhamento das Despesas da Mesa:</string>
+    <string name="individual_expense_for">Individual: %1$s</string>
+
+    <string name="split_per_person_value">%1$s / pessoa</string>
+    <string name="split_no_people">Nenhuma pessoa na mesa para dividir</string>
+    <string name="split_individual_full">100% individual</string>
+
+    <string name="split_item_shared">Rateio %1$s</string>
+    <string name="split_item_individual">%1$s</string>
+    <string name="split_no_expenses_for_person">Nenhuma despesa vinculada</string>
+
+    <!-- Cadastro de produto -->
+    <string name="menu_register_products">Cadastro de Produtos</string>
+    <string name="label_product_name">Nome do Produto:</string>
+    <string name="hint_product_name">Ex: Refrigerante Lata, Porção de Batata</string>
+    <string name="label_product_price">Preço Padrão (opcional):</string>
+    <string name="registered_products_title">Produtos Cadastrados:</string>
+    <string name="empty_products">Nenhum produto cadastrado ainda.</string>
+
+    <string name="btn_save_changes">Salvar Alterações</string>
+    <string name="edit_product">Editar Produto</string>
+
+    <string name="label_product">Produto / Descrição:</string>
+    <string name="hint_product">Ex: Jantar, Bebida, Porção</string>
+    <string name="error_empty_product">Informe o nome do produto ou despesa.</string>
+    <string name="default_product_name">Despesa</string>
+</resources>
+
