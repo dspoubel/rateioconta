@@ -1,31 +1,35 @@
 <resources>
-    <!-- Defines the application name displayed on the Android launcher icon and title bars -->
+    <!-- App name shown on the Android launcher icon and top bars -->
     <string name="app_name">Conta Justa</string>
-    <string name="title_tables">Tables</string>
-    <string name="new_table">New Table</string>
-    <string name="table_name_hint">Table name or number (e.g., Table 01)</string>
+    <string name="title_tables">Tables &amp; Bills</string>
+    <string name="new_table">New Table or Bill</string>
+    <string name="table_name_hint">E.g.: Table 01, Pizza Night, BBQ</string>
     <string name="btn_create">Create</string>
     <string name="btn_cancel">Cancel</string>
-    <string name="empty_tables">No tables registered. Tap + to start.</string>
-    <string name="delete_table">Delete table</string>
+    <string name="delete_table">Delete table/bill</string>
+    <string name="empty_tables">No open tables or bills yet.\nTap + to get started.</string>
+    <string name="confirm_delete_table_title">Manage \"%1$s\"</string>
+    <string name="confirm_delete_table_message">Do you want to only clear people and expenses (keeping \"%1$s\" saved) or delete everything?</string>
+    <string name="btn_clear_table">Clear table</string>
+    <string name="btn_delete_table">Delete</string>
 
-    <!-- Table Main Menu -->
-    <string name="menu_register_people">Register People</string>
+    <!-- Table / Bill Main Menu -->
+    <string name="menu_register_people">Manage People</string>
     <string name="menu_add_expense">Add Expenses</string>
     <string name="menu_split_bill">Split Bill</string>
 
-    <!-- Register People -->
+    <!-- Manage People -->
     <string name="label_name">Name:</string>
-    <string name="hint_person_name">Enter customer name</string>
-    <string name="btn_register">Register</string>
-    <string name="people_at_table">People at this table:</string>
+    <string name="hint_person_name">Enter the person\'s name</string>
+    <string name="btn_register">Add</string>
+    <string name="people_at_table">People on this bill:</string>
     <string name="error_empty_name">Please enter a valid name.</string>
-    <string name="msg_person_added">Customer added to table!</string>
+    <string name="msg_person_added">Person added!</string>
 
-    <!-- Remove Person from Table -->
-    <string name="confirm_delete_person_title">Remove Person from Table</string>
-    <string name="confirm_delete_person_blocked">Cannot remove %1$s because there are %2$d individual expense(s) linked to this person. Please delete those expenses first.</string>
-    <string name="confirm_delete_person_simple">Do you want to remove %1$s from this table?</string>
+    <!-- Remove People -->
+    <string name="confirm_delete_person_title">Remove Person</string>
+    <string name="confirm_delete_person_blocked">Cannot remove %1$s because there are %2$d individual expense(s) linked to this person. Delete those expenses first.</string>
+    <string name="confirm_delete_person_simple">Do you want to remove %1$s from this bill?</string>
     <string name="btn_remove">Remove</string>
     <string name="btn_ok">OK</string>
 
@@ -33,44 +37,75 @@
     <string name="label_amount">Amount:</string>
     <string name="hint_amount">0.00</string>
     <string name="label_shared_expense">Shared Expense</string>
-    <string name="label_who_pays">Who Pays:</string>
+    <string name="label_who_pays">Paid by:</string>
     <string name="btn_add_expense">Add Expense</string>
     <string name="error_invalid_amount">Enter an amount greater than zero.</string>
-    <string name="error_no_person_selected">Register and select a person.</string>
+    <string name="error_no_person_selected">Add and select a person first.</string>
     <string name="msg_expense_added">Expense added successfully!</string>
-    <string name="expenses_list_title">Recorded Expenses:</string>
+    <string name="expenses_list_title">Logged Expenses:</string>
     <string name="shared_label">Shared</string>
+    <string name="edit_expense">Edit Expense</string>
 
-    <!-- Split Bill -->
-    <string name="total_bill">Table Total: %1$s</string>
-    <string name="empty_split">Register people and add expenses to view the split.</string>
+    <!-- Bill Split -->
+    <string name="total_bill">Total: %1$s</string>
+    <string name="empty_split">Add people and log expenses to see the split.</string>
 
-    <string name="split_expenses_details_title">Table Expenses Breakdown:</string>
+    <string name="split_expenses_details_title">Expense Breakdown:</string>
     <string name="individual_expense_for">Individual: %1$s</string>
 
     <string name="split_per_person_value">%1$s / person</string>
-    <string name="split_no_people">No people at the table to split</string>
+    <string name="split_no_people">No people added to split</string>
     <string name="split_individual_full">100% individual</string>
 
     <string name="split_item_shared">Split %1$s</string>
     <string name="split_item_individual">%1$s</string>
-    <string name="split_no_expenses_for_person">No expenses linked</string>
+    <string name="split_no_expenses_for_person">No linked expenses</string>
 
-    <!-- Add product -->
-    <string name="menu_register_products">Register Products</string>
+    <!-- Product Catalog -->
+    <string name="menu_register_products">Manage Products</string>
     <string name="label_product_name">Product Name:</string>
-    <string name="hint_product_name">E.g., Soda Can, French Fries</string>
+    <string name="hint_product_name">E.g.: Soda Can, French Fries</string>
     <string name="label_product_price">Default Price (optional):</string>
-    <string name="registered_products_title">Registered Products:</string>
-    <string name="empty_products">No products registered yet.</string>
+    <string name="registered_products_title">Saved Products:</string>
+    <string name="empty_products">No products saved yet.</string>
 
     <string name="btn_save_changes">Save Changes</string>
     <string name="edit_product">Edit Product</string>
 
     <string name="label_product">Product / Description:</string>
-    <string name="hint_product">E.g., Dinner, Drinks, Appetizer</string>
+    <string name="hint_product">E.g.: Dinner, Drink, Appetizer</string>
     <string name="error_empty_product">Enter the product or expense name.</string>
     <string name="default_product_name">Expense</string>
+    <string name="hint_new_product_add">\"%1$s\" is not registered yet. Tap Add.</string>
 
+    <!-- Quantity in expense entry -->
+    <string name="label_quantity">Quantity</string>
+    <string name="label_unit_price">Unit price</string>
+    <string name="label_subtotal_expense">Item total: %1$s</string>
 
+    <!-- Service fee (editable percentage) and sharing on bill split -->
+    <string name="label_subtotal_bill">Subtotal: %1$s</string>
+    <string name="action_share_split">Share split</string>
+    <string name="share_split_title">Conta Justa - %1$s</string>
+    <string name="share_split_chooser">Share bill via</string>
+    <string name="label_service_fee">Service fee</string>
+    <string name="label_service_fee_percent">%</string>
+    <string name="label_service_fee_value">Service fee (%1$s%%): %2$s</string>
+    <string name="split_item_service_fee">Service fee (%1$s%%)</string>
+
+    <string name="search_tables_hint">Search table or bill…</string>
+    <string name="search_products_hint">Search product…</string>
+    <string name="empty_search_results">No results for \"%1$s\".</string>
+    <string name="btn_add">Add</string>
+
+    <string name="label_paid">Paid</string>
+    <string name="summary_paid_progress">%1$d of %2$d paid</string>
+
+    //About the app
+    <string name="action_about">About the app</string>
+    <string name="about_title">About Conta Justa</string>
+    <string name="about_description">Ideal both for groups of friends splitting the bill and for bars and restaurants managing table sales. Manage guests, add individual or shared items, include service fees, track who has paid, and share a ready-to-send summary on WhatsApp.</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_author">Developed by %1$s</string>
+    <string name="btn_close">Close</string>
 </resources>

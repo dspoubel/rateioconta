@@ -49,6 +49,14 @@ interface PessoaDao {
     // Remove um cliente da mesa selecionada
     @Delete
     suspend fun deletePessoaDaMesa(pessoa: PessoaParaRatearEntity)
+
+    // Remove todas as pessoas vinculadas a uma mesa (usado em "Limpar mesa")
+    @Query("DELETE FROM pessoaParaRatear WHERE mesaId = :mesaId")
+    suspend fun deletePessoasDaMesa(mesaId: Long)
+
+    // Atualização do status de pagamento da pessoa na mesa
+    @Query("UPDATE pessoaParaRatear SET pago = :pago WHERE id = :pessoaId")
+    suspend fun atualizarStatusPagamento(pessoaId: Long, pago: Boolean)
 }
 
 /**
@@ -86,7 +94,15 @@ interface DespesaDao {
     @Insert
     suspend fun insertDespesa(despesa: DespesaEntity)
 
+    // Atualiza uma despesa existente localizando-a pela sua chave primária (id)
+    @Update
+    suspend fun updateDespesa(despesa: DespesaEntity)
+
     // Remove uma despesa da mesa
     @Delete
     suspend fun deleteDespesa(despesa: DespesaEntity)
+
+    // Remove todas as despesas vinculadas a uma mesa (usado em "Limpar mesa")
+    @Query("DELETE FROM Despesas WHERE mesaId = :mesaId")
+    suspend fun deleteDespesasDaMesa(mesaId: Long)
 }

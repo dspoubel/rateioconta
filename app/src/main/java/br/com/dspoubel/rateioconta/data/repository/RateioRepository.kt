@@ -11,12 +11,17 @@ class RateioRepository(
     private val pessoaDao: PessoaDao,
     private val produtoDao: ProdutoDao,
     private val despesaDao: DespesaDao
+
 ) {
     // --- Mesas ---
     fun getAllMesas(): Flow<List<MesaEntity>> = mesaDao.getAllMesas()
     suspend fun getMesaById(id: Long): MesaEntity? = mesaDao.getMesaById(id)
     suspend fun criarMesa(nome: String) = mesaDao.insertMesa(MesaEntity(nome = nome.trim()))
     suspend fun deletarMesa(mesa: MesaEntity) = mesaDao.deleteMesa(mesa)
+    suspend fun limparMesa(mesa: MesaEntity) {
+        despesaDao.deleteDespesasDaMesa(mesa.id)
+        pessoaDao.deletePessoasDaMesa(mesa.id)
+    }
 
     // --- Pessoas ---
     fun getTodasAsPessoas(): Flow<List<TodasAsPessoasEntity>> = pessoaDao.getTodasAsPessoas()
@@ -69,10 +74,6 @@ class RateioRepository(
         compartilhada: Boolean,
         pessoaId: Long?
     ) {
-        if (produto.isNotBlank()) {
-            produtoDao.insertProduto(ProdutoEntity(nome = produto.trim(), valorPadrao = valor))
-        }
-
         despesaDao.insertDespesa(
             DespesaEntity(
                 mesaId = mesaId,
@@ -84,5 +85,26 @@ class RateioRepository(
         )
     }
 
+    suspend fun atualizarDespesa(
+        despesa: DespesaEntity,
+        novoProduto: String,
+        novoValor: Double,
+        novaCompartilhada: Boolean,
+        novaPessoaId: Long?
+    ) {
+        despesaDao.updateDespesa(
+            despesa.copy(
+                produto = novoProduto.trim(),
+                valor = novoValor,
+                compartilhada = novaCompartilhada,
+                pessoaId = if (novaCompartilhada) null else novaPessoaId
+            )
+        )
+    }
+
     suspend fun removerDespesa(despesa: DespesaEntity) = despesaDao.deleteDespesa(despesa)
+
+    suspend fun atualizarStatusPagamento(pessoaId: Long, pago: Boolean) {
+        pessoaDao.atualizarStatusPagamento(pessoaId, pago)
+    }
 }

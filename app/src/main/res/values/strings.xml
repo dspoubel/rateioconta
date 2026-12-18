@@ -1,31 +1,35 @@
 <resources>
     <!-- Define o nome do aplicativo exibido no ícone do Android e nas barras de título -->
     <string name="app_name">Conta Justa</string>
-    <string name="title_tables">Mesas</string>
-    <string name="new_table">Nova Mesa</string>
-    <string name="table_name_hint">Nome ou número da mesa (ex: Mesa 01)</string>
+    <string name="title_tables">Mesas e Contas</string>
+    <string name="new_table">Nova Mesa ou Conta</string>
+    <string name="table_name_hint">Ex: Mesa 01, Pizzaria, Churrasco</string>
     <string name="btn_create">Criar</string>
     <string name="btn_cancel">Cancelar</string>
-    <string name="empty_tables">Nenhuma mesa cadastrada. Clique em + para iniciar.</string>
-    <string name="delete_table">Excluir mesa</string>
+    <string name="delete_table">Excluir mesa/conta</string>
+    <string name="empty_tables">Nenhuma mesa ou conta aberta ainda.\nToque em + para começar.</string>
+    <string name="confirm_delete_table_title">Gerenciar \"%1$s\"</string>
+    <string name="confirm_delete_table_message">Deseja apenas limpar as pessoas e despesas (mantendo \"%1$s\" cadastrada) ou excluir tudo?</string>
+    <string name="btn_clear_table">Limpar mesa</string>
+    <string name="btn_delete_table">Excluir</string>
 
-    <!-- Menu Principal da Mesa -->
+    <!-- Menu Principal da Mesa / Conta -->
     <string name="menu_register_people">Cadastro de Pessoas</string>
     <string name="menu_add_expense">Lançar Despesas</string>
     <string name="menu_split_bill">Ratear Conta</string>
 
     <!-- Cadastro de Pessoas -->
     <string name="label_name">Nome:</string>
-    <string name="hint_person_name">Digite o nome do cliente</string>
+    <string name="hint_person_name">Digite o nome da pessoa</string>
     <string name="btn_register">Cadastrar</string>
-    <string name="people_at_table">Pessoas nesta mesa:</string>
+    <string name="people_at_table">Pessoas nesta conta:</string>
     <string name="error_empty_name">Informe um nome válido.</string>
-    <string name="msg_person_added">Cliente adicionado à mesa!</string>
+    <string name="msg_person_added">Pessoa adicionada!</string>
 
-    <!-- Remover Pessoas da mesa -->
-    <string name="confirm_delete_person_title">Remover Pessoa da Mesa</string>
+    <!-- Remover Pessoas -->
+    <string name="confirm_delete_person_title">Remover Pessoa</string>
     <string name="confirm_delete_person_blocked">Não é possível remover %1$s porque há %2$d despesa(s) individual(is) vinculada(s) a esta pessoa. Exclua essas despesas primeiro.</string>
-    <string name="confirm_delete_person_simple">Deseja remover %1$s desta mesa?</string>
+    <string name="confirm_delete_person_simple">Deseja remover %1$s desta conta?</string>
     <string name="btn_remove">Remover</string>
     <string name="btn_ok">OK</string>
 
@@ -40,16 +44,17 @@
     <string name="msg_expense_added">Despesa lançada com sucesso!</string>
     <string name="expenses_list_title">Despesas Lançadas:</string>
     <string name="shared_label">Compartilhada</string>
+    <string name="edit_expense">Editar Despesa</string>
 
     <!-- Rateio -->
-    <string name="total_bill">Total da Mesa: %1$s</string>
+    <string name="total_bill">Total: %1$s</string>
     <string name="empty_split">Cadastre pessoas e lance despesas para visualizar o rateio.</string>
 
-    <string name="split_expenses_details_title">Detalhamento das Despesas da Mesa:</string>
+    <string name="split_expenses_details_title">Detalhamento das Despesas:</string>
     <string name="individual_expense_for">Individual: %1$s</string>
 
     <string name="split_per_person_value">%1$s / pessoa</string>
-    <string name="split_no_people">Nenhuma pessoa na mesa para dividir</string>
+    <string name="split_no_people">Nenhuma pessoa cadastrada para dividir</string>
     <string name="split_individual_full">100% individual</string>
 
     <string name="split_item_shared">Rateio %1$s</string>
@@ -71,5 +76,36 @@
     <string name="hint_product">Ex: Jantar, Bebida, Porção</string>
     <string name="error_empty_product">Informe o nome do produto ou despesa.</string>
     <string name="default_product_name">Despesa</string>
-</resources>
+    <string name="hint_new_product_add">\"%1$s\" ainda não está cadastrado. Toque em Adicionar.</string>
 
+    <!-- Quantidade no lançamento de despesas -->
+    <string name="label_quantity">Quantidade</string>
+    <string name="label_unit_price">Valor unitário</string>
+    <string name="label_subtotal_expense">Total do item: %1$s</string>
+
+    <!-- Taxa de serviço (percentual editável) e compartilhamento no rateio -->
+    <string name="label_subtotal_bill">Subtotal: %1$s</string>
+    <string name="action_share_split">Compartilhar rateio</string>
+    <string name="share_split_title">Conta Justa - %1$s</string>
+    <string name="share_split_chooser">Compartilhar conta via</string>
+    <string name="label_service_fee">Taxa de serviço</string>
+    <string name="label_service_fee_percent">%</string>
+    <string name="label_service_fee_value">Taxa (%1$s%%): %2$s</string>
+    <string name="split_item_service_fee">Taxa de serviço (%1$s%%)</string>
+
+    <string name="search_tables_hint">Buscar mesa ou conta…</string>
+    <string name="search_products_hint">Buscar produto…</string>
+    <string name="empty_search_results">Nenhum resultado para \"%1$s\".</string>
+    <string name="btn_add">Adicionar</string>
+
+    <string name="label_paid">Pago</string>
+    <string name="summary_paid_progress">%1$d de %2$d pagaram</string>
+
+    //Sobre
+    <string name="action_about">Sobre o app</string>
+    <string name="about_title">Sobre o Conta Justa</string>
+    <string name="about_description">Ideal tanto para grupos de amigos dividindo a conta quanto para bares e restaurantes controlarem suas vendas por mesa. Gerencie pessoas, lance produtos individuais ou compartilhados, adicione a taxa de serviço, acompanhe quem já pagou e compartilhe o resumo pronto no WhatsApp.</string>
+    <string name="about_version">Versão %1$s</string>
+    <string name="about_author">Desenvolvido por %1$s</string>
+    <string name="btn_close">Fechar</string>
+</resources>

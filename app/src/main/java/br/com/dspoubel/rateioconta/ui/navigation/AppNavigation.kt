@@ -36,12 +36,13 @@ fun AppNavigation(viewModel: RateioViewModel = viewModel()) {
         composable("mesas") {
             MesasScreen(
                 mesas = mesas,
-                onCriarMesa = viewModel::criarMesa,
-                onDeletarMesa = viewModel::deletarMesa,
+                onCriarMesa = { nome -> viewModel.criarMesa(nome) },
                 onAbrirMesa = { mesa ->
                     viewModel.selecionarMesa(mesa.id)
                     navController.navigate("menu_mesa")
-                }
+                },
+                onLimparMesa = { mesa -> viewModel.limparMesa(mesa) },
+                onDeletarMesa = { mesa -> viewModel.deletarMesa(mesa) }
             )
         }
 
@@ -89,6 +90,7 @@ fun AppNavigation(viewModel: RateioViewModel = viewModel()) {
                 pessoasNaMesa = pessoasNaMesa,
                 despesasNaMesa = despesasNaMesa,
                 onAdicionarDespesa = viewModel::adicionarDespesa,
+                onAtualizarDespesa = viewModel::atualizarDespesa,
                 onRemoverDespesa = viewModel::removerDespesa,
                 onNavigateCadastroProdutos = { navController.navigate("cadastro_produtos") },
                 onNavigateCadastroPessoas = { navController.navigate("cadastro_pessoas") },
@@ -103,6 +105,7 @@ fun AppNavigation(viewModel: RateioViewModel = viewModel()) {
                 itensRateio = resultadoRateio,
                 pessoasNaMesa = pessoasNaMesa,
                 despesasNaMesa = despesasNaMesa,
+                onAlternarPagamento = viewModel::alternarStatusPagamento,
                 onVoltar = { navController.popBackStack() }
             )
         }

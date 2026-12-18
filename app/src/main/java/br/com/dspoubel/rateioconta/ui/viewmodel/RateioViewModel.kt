@@ -97,6 +97,10 @@ class RateioViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch { repository.deletarMesa(mesa) }
     }
 
+    fun limparMesa(mesa: MesaEntity) {
+        viewModelScope.launch { repository.limparMesa(mesa) }
+    }
+
     // --- Ações de Pessoa ---
     fun cadastrarPessoa(nome: String) {
         val mesaId = _mesaSelecionadaId.value ?: return
@@ -132,6 +136,33 @@ class RateioViewModel(application: Application) : AndroidViewModel(application) 
 
         viewModelScope.launch {
             repository.adicionarDespesa(mesaId, produto, valor, compartilhada, pessoaId)
+        }
+    }
+
+    fun atualizarDespesa(
+        despesa: DespesaEntity,
+        novoProduto: String,
+        novoValor: Double,
+        novaCompartilhada: Boolean,
+        novaPessoaId: Long?
+    ) {
+        if (novoProduto.isBlank() || novoValor <= 0.0) return
+        if (!novaCompartilhada && novaPessoaId == null) return
+
+        viewModelScope.launch {
+            repository.atualizarDespesa(
+                despesa = despesa,
+                novoProduto = novoProduto,
+                novoValor = novoValor,
+                novaCompartilhada = novaCompartilhada,
+                novaPessoaId = novaPessoaId
+            )
+        }
+    }
+
+    fun alternarStatusPagamento(pessoa: PessoaParaRatearEntity, pago: Boolean) {
+        viewModelScope.launch {
+            repository.atualizarStatusPagamento(pessoa.id, pago)
         }
     }
 

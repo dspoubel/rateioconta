@@ -1,14 +1,16 @@
 package br.com.dspoubel.rateioconta.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Fastfood
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -16,20 +18,31 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import br.com.dspoubel.rateioconta.R
 import br.com.dspoubel.rateioconta.data.local.ProdutoEntity
+import java.text.Normalizer
 import java.text.NumberFormat
 import java.util.Locale
 
 /**
- * Tela de Cadastro e Edição de Produtos no catálogo global (SQLite).
- * Permite:
- * 1. Cadastrar novos produtos com nome e preço padrão;
- * 2. Editar produtos existentes tocando no ícone de lápis;
- * 3. Excluir produtos tocando no ícone de lixeira.
+ * Remove acentos e converte para minúsculas para permitir busca insensível a acentuação.
+ */
+private fun String.semAcento(): String =
+    Normalizer.normalize(this, Normalizer.Form.NFD)
+        .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
+        .lowercase()
+
+/**
+ * Tela de Cadastro e Edição de Produtos no catálogo global.
+ * - O campo de nome também atua como filtro em tempo real da lista (ignorando acentos);
+ * - Formulário compacto (Valor + Adicionar lado a lado) para manter a lista visível;
+ * - Recolhe o teclado automaticamente ao rolar a lista ou tocar em Adicionar.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,253 +53,263 @@ fun CadastroProdutoScreen(
     onRemoverProduto: (ProdutoEntity) -> Unit,
     onVoltar: () -> Unit
 ) {
-    // Gerenciador de foco para fechar o teclado virtual após salvar ou cancelar
     val focusManager = LocalFocusManager.current
-
-    // Estados dos campos de texto do formulário
-    var nomeProduto by remember { mutableStateOf("") }
-    var precoTexto by remember { mutableStateOf("") }
-
-    // Guarda o produto que está sendo editado no momento (null = modo de novo cadastro)
-    var produtoEmEdicao by remember { mutableStateOf<ProdutoEntity?>(null) }
-
-    // Formatador monetário adaptado à localidade do aparelho
+    val listState = rememberLazyListState()
     val currencyFormat = remember { NumberFormat.getCurrencyInstance(Locale.getDefault()) }
+
+    var nomeTexto by remember { mutableStateOf("") }
+    var valorTexto by remember { mutableStateOf("") }
+    var produtoParaEditar by remember { mutableStateOf<ProdutoEntity?>(null) }
+
+    // Fecha o teclado automaticamente ao começar a rolar a lista
+    LaunchedEffect(listState.isScrollInProgress) {
+        if (listState.isScrollInProgress) {
+            focusManager.clearFocus()
+        }
+    }
+
+    val produtosFiltrados = remember(produtos, nomeTexto) {
+        val termo = nomeTexto.trim().semAcento()
+        if (termo.isEmpty()) {
+            produtos
+        } else {
+            produtos.filter { it.nome.semAcento().contains(termo) }
+        }
+    }
+
+    fun confirmarCadastro() {
+        val nome = nomeTexto.trim()
+        val valor = valorTexto.replace(",", ".").toDoubleOrNull() ?: 0.0
+        if (nome.isNotEmpty()) {
+            focusManager.clearFocus()
+            onCadastrarProduto(nome, valor)
+            nomeTexto = ""
+            valorTexto = ""
+        }
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = {
-                    // Altera o título da barra superior caso esteja editando um produto
-                    Text(
-                        text = if (produtoEmEdicao != null) {
-                            stringResource(R.string.edit_product)
-                        } else {
-                            stringResource(R.string.menu_register_products)
-                        }
-                    )
-                },
+                title = { Text(stringResource(R.string.menu_register_products)) },
                 navigationIcon = {
-                    IconButton(onClick = onVoltar) {
+                    IconButton(onClick = {
+                        focusManager.clearFocus()
+                        onVoltar()
+                    }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
                     }
                 }
             )
         }
     ) { padding ->
-        // LazyColumn única para rolar o formulário e a lista juntos sem cortes
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .imePadding(),
             contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // --- BLOCO 1: Formulário de Cadastro / Edição ---
+            // --- BLOCO 1: Formulário compacto (nome também filtra a lista abaixo) ---
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    // Campo 1: Nome do Produto
-                    Text(
-                        text = stringResource(R.string.label_product_name),
-                        style = MaterialTheme.typography.labelLarge
-                    )
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
-                        value = nomeProduto,
-                        onValueChange = { nomeProduto = it },
+                        value = nomeTexto,
+                        onValueChange = { nomeTexto = it },
+                        label = { Text(stringResource(R.string.label_product)) },
+                        placeholder = { Text(stringResource(R.string.hint_product)) },
                         modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text(stringResource(R.string.hint_product_name)) },
+                        singleLine = true,
+                        trailingIcon = {
+                            if (nomeTexto.isNotEmpty()) {
+                                IconButton(onClick = { nomeTexto = "" }) {
+                                    Icon(imageVector = Icons.Default.Close, contentDescription = null)
+                                }
+                            }
+                        },
                         keyboardOptions = KeyboardOptions(
-                            capitalization = KeyboardCapitalization.Sentences
-                        ),
-                        singleLine = true
+                            capitalization = KeyboardCapitalization.Words,
+                            keyboardType = KeyboardType.Text,
+                            imeAction = ImeAction.Next
+                        )
                     )
 
-                    // Campo 2: Preço Padrão
-                    Text(
-                        text = stringResource(R.string.label_product_price),
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                    OutlinedTextField(
-                        value = precoTexto,
-                        onValueChange = { precoTexto = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text(stringResource(R.string.hint_amount)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        singleLine = true
-                    )
-
-                    // Botões de Ação (Cadastrar ou Salvar Alterações + Cancelar)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Se estiver editando, exibe o botão "Cancelar" ao lado
-                        if (produtoEmEdicao != null) {
-                            OutlinedButton(
-                                onClick = {
-                                    focusManager.clearFocus()
-                                    produtoEmEdicao = null
-                                    nomeProduto = ""
-                                    precoTexto = ""
-                                },
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(stringResource(R.string.btn_cancel))
-                            }
-                        }
-
-                        // Botão principal: salva a edição ou cria um novo registro
-                        Button(
-                            onClick = {
-                                if (nomeProduto.isNotBlank()) {
-                                    focusManager.clearFocus()
-                                    val preco = precoTexto.replace(",", ".").toDoubleOrNull() ?: 0.0
-                                    val alvoEdicao = produtoEmEdicao
-
-                                    if (alvoEdicao != null) {
-                                        // Atualiza o produto existente no SQLite
-                                        onAtualizarProduto(alvoEdicao, nomeProduto, preco)
-                                        produtoEmEdicao = null
-                                    } else {
-                                        // Cadastra um novo produto no SQLite
-                                        onCadastrarProduto(nomeProduto, preco)
-                                    }
-
-                                    // Limpa os campos após confirmar
-                                    nomeProduto = ""
-                                    precoTexto = ""
-                                }
-                            },
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(
-                                text = if (produtoEmEdicao != null) {
-                                    stringResource(R.string.btn_save_changes)
-                                } else {
-                                    stringResource(R.string.btn_register)
-                                }
+                        OutlinedTextField(
+                            value = valorTexto,
+                            onValueChange = { valorTexto = it },
+                            label = { Text(stringResource(R.string.label_unit_price)) },
+                            placeholder = { Text(stringResource(R.string.hint_amount)) },
+                            modifier = Modifier.weight(1f),
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Decimal,
+                                imeAction = ImeAction.Done
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onDone = { confirmarCadastro() }
                             )
+                        )
+
+                        Button(
+                            onClick = { confirmarCadastro() },
+                            enabled = nomeTexto.isNotBlank(),
+                            modifier = Modifier.height(56.dp)
+                        ) {
+                            Text(stringResource(R.string.btn_add))
                         }
                     }
 
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-
-                    Text(
-                        text = stringResource(R.string.registered_products_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                 }
             }
 
-            // --- BLOCO 2: Lista de Produtos Cadastrados ---
+            // --- BLOCO 2: Estado vazio, aviso de novo produto ou lista filtrada ---
             if (produtos.isEmpty()) {
                 item {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 24.dp),
+                            .padding(24.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = stringResource(R.string.empty_products),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+            } else if (produtosFiltrados.isEmpty()) {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.hint_new_product_add, nomeTexto.trim()),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
                         )
                     }
                 }
             } else {
-                items(produtos, key = { it.id }) { produto ->
-                    // Destaca visualmente o card caso ele esteja selecionado para edição
-                    val estaSendoEditado = produtoEmEdicao?.id == produto.id
-
+                items(produtosFiltrados, key = { it.id }) { produto ->
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = if (estaSendoEditado) {
-                            CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer
-                            )
-                        } else {
-                            CardDefaults.cardColors()
-                        }
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                focusManager.clearFocus()
+                                produtoParaEditar = produto
+                            }
                     ) {
                         Row(
                             modifier = Modifier
-                                .padding(horizontal = 16.dp, vertical = 10.dp)
-                                .fillMaxWidth(),
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Row(
-                                modifier = Modifier.weight(1f),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Fastfood,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = produto.nome,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
-                                Spacer(Modifier.width(12.dp))
-                                Column {
+                                if (produto.valorPadrao > 0.0) {
                                     Text(
-                                        text = produto.nome,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Medium
+                                        text = currencyFormat.format(produto.valorPadrao),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.primary
                                     )
-                                    if (produto.valorPadrao > 0.0) {
-                                        Text(
-                                            text = currencyFormat.format(produto.valorPadrao),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
                                 }
                             }
 
-                            // Botões de ação do item: Editar (lápis) e Excluir (lixeira)
-                            Row {
-                                IconButton(
-                                    onClick = {
-                                        // Carrega os dados do produto no formulário superior para edição
-                                        produtoEmEdicao = produto
-                                        nomeProduto = produto.nome
-                                        precoTexto = if (produto.valorPadrao > 0.0) {
-                                            String.format(Locale.US, "%.2f", produto.valorPadrao)
-                                        } else {
-                                            ""
-                                        }
-                                    }
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Edit,
-                                        contentDescription = stringResource(R.string.edit_product),
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-
-                                IconButton(
-                                    onClick = {
-                                        // Se o item excluído estava em edição, cancela a edição
-                                        if (produtoEmEdicao?.id == produto.id) {
-                                            produtoEmEdicao = null
-                                            nomeProduto = ""
-                                            precoTexto = ""
-                                        }
-                                        onRemoverProduto(produto)
-                                    }
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Delete,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.error
-                                    )
-                                }
+                            IconButton(onClick = { onRemoverProduto(produto) }) {
+                                Icon(
+                                    imageVector = Icons.Default.Delete,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.error
+                                )
                             }
                         }
                     }
                 }
             }
         }
+    }
+
+    // --- Diálogo de edição de produto ---
+    produtoParaEditar?.let { produto ->
+        var editNome by remember(produto.id) { mutableStateOf(produto.nome) }
+        var editValorTexto by remember(produto.id) {
+            mutableStateOf(
+                if (produto.valorPadrao > 0.0) {
+                    String.format(Locale.US, "%.2f", produto.valorPadrao)
+                } else {
+                    ""
+                }
+            )
+        }
+
+        val editValor = editValorTexto.replace(",", ".").toDoubleOrNull() ?: 0.0
+
+        AlertDialog(
+            onDismissRequest = { produtoParaEditar = null },
+            title = { Text(stringResource(R.string.menu_register_products)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = editNome,
+                        onValueChange = { editNome = it },
+                        label = { Text(stringResource(R.string.label_product)) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Words,
+                            keyboardType = KeyboardType.Text
+                        )
+                    )
+
+                    OutlinedTextField(
+                        value = editValorTexto,
+                        onValueChange = { editValorTexto = it },
+                        label = { Text(stringResource(R.string.label_unit_price)) },
+                        placeholder = { Text(stringResource(R.string.hint_amount)) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onAtualizarProduto(produto, editNome.trim(), editValor)
+                        produtoParaEditar = null
+                    },
+                    enabled = editNome.isNotBlank()
+                ) {
+                    Text(stringResource(R.string.btn_save_changes))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { produtoParaEditar = null }) {
+                    Text(stringResource(R.string.btn_cancel))
+                }
+            }
+        )
     }
 }

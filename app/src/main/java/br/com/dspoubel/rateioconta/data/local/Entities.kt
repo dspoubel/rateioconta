@@ -45,7 +45,8 @@ data class TodasAsPessoasEntity(
 data class PessoaParaRatearEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val mesaId: Long, // Chave estrangeira vinculando à mesa
-    val nome: String  // Nome do cliente
+    val nome: String,  // Nome do cliente
+    val pago: Boolean = false
 )
 
 /**

@@ -17,7 +17,7 @@ import androidx.room.RoomDatabase
         ProdutoEntity::class,
         DespesaEntity::class
     ],
-    version = 3,          // Incrementado para 3 após a criação da tabela Produtos
+    version = 4,          // Incrementado para 3 após a criação da tabela Produtos
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
