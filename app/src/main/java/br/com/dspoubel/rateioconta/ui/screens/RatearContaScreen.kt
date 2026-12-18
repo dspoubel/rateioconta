@@ -6,11 +6,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Percent
 import androidx.compose.material.icons.filled.Person
@@ -20,12 +20,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -55,11 +53,12 @@ private fun Double.arredondarCentavos(): Double {
  * Tela de Fechamento e Rateio da Conta.
  * - Salva o switch e o percentual da taxa de serviço em SharedPreferences
  *   com chave individual por mesa/local (mantém os valores ao sair ou fechar o app);
+ * - Edição da taxa via AlertDialog ao tocar no chip de percentual, evitando
+ *   qualquer retenção de foco ou teclado preso na tela principal;
  * - Checkbox por pessoa para marcar quem já pagou a sua parte, com resumo "X de Y pagaram";
  * - Os itens exibem seu valor original e, se a taxa estiver ativa,
  *   o percentual aparece em uma linha separada no card de cada pessoa;
- * - Botão na TopAppBar para compartilhar o resumo formatado (WhatsApp, etc.);
- * - Remove o foco e fecha o teclado automaticamente ao rolar a lista ou tocar em Concluir.
+ * - Botão na TopAppBar para compartilhar o resumo formatado (WhatsApp, etc.).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,8 +71,6 @@ fun RatearContaScreen(
     onVoltar: () -> Unit
 ) {
     val context = LocalContext.current
-    val focusManager = LocalFocusManager.current
-    val listState = rememberLazyListState()
     val currencyFormat = remember { NumberFormat.getCurrencyInstance(Locale.getDefault()) }
 
     // SharedPreferences com chave única por mesa/local
@@ -92,13 +89,7 @@ fun RatearContaScreen(
     var taxaPercentualTexto by remember(mesaKey) {
         mutableStateOf(prefs.getString(keyTaxaPercentual, "10") ?: "10")
     }
-
-    // Sempre que o usuário começar a rolar a lista, tira o foco do campo de taxa e fecha o teclado
-    LaunchedEffect(listState.isScrollInProgress) {
-        if (listState.isScrollInProgress) {
-            focusManager.clearFocus()
-        }
-    }
+    var mostrarDialogoTaxa by remember { mutableStateOf(false) }
 
     val taxaPercentual = taxaPercentualTexto
         .replace(",", ".")
@@ -193,19 +184,13 @@ fun RatearContaScreen(
             TopAppBar(
                 title = { Text("${stringResource(R.string.menu_split_bill)} - $nomeMesa") },
                 navigationIcon = {
-                    IconButton(onClick = {
-                        focusManager.clearFocus()
-                        onVoltar()
-                    }) {
+                    IconButton(onClick = onVoltar) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
                     }
                 },
                 actions = {
                     if (itensRateio.isNotEmpty()) {
-                        IconButton(onClick = {
-                            focusManager.clearFocus()
-                            compartilharRateio()
-                        }) {
+                        IconButton(onClick = { compartilharRateio() }) {
                             Icon(
                                 imageVector = Icons.Default.Share,
                                 contentDescription = stringResource(R.string.action_share_split)
@@ -228,15 +213,13 @@ fun RatearContaScreen(
             }
         } else {
             LazyColumn(
-                state = listState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(padding)
-                    .imePadding(),
+                    .padding(padding),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // --- BLOCO 1: Card do Total Geral + Switch + Campo Editável + Progresso Pago ---
+                // --- BLOCO 1: Card do Total Geral + Switch + Chip da Taxa + Progresso Pago ---
                 item {
                     Card(
                         colors = CardDefaults.cardColors(
@@ -302,33 +285,21 @@ fun RatearContaScreen(
                                     )
 
                                     if (incluirTaxaServico) {
-                                        OutlinedTextField(
-                                            value = taxaPercentualTexto,
-                                            onValueChange = { input ->
-                                                val filtrado = input.filter {
-                                                    it.isDigit() || it == '.' || it == ','
-                                                }
-                                                taxaPercentualTexto = filtrado
-                                                prefs.edit()
-                                                    .putString(keyTaxaPercentual, filtrado)
-                                                    .apply()
+                                        AssistChip(
+                                            onClick = { mostrarDialogoTaxa = true },
+                                            label = {
+                                                Text(
+                                                    text = "$taxaExibicao${stringResource(R.string.label_service_fee_percent)}",
+                                                    fontWeight = FontWeight.Bold
+                                                )
                                             },
-                                            modifier = Modifier.width(84.dp),
-                                            singleLine = true,
-                                            suffix = {
-                                                Text(stringResource(R.string.label_service_fee_percent))
-                                            },
-                                            textStyle = LocalTextStyle.current.copy(
-                                                textAlign = TextAlign.End,
-                                                fontWeight = FontWeight.Bold
-                                            ),
-                                            keyboardOptions = KeyboardOptions(
-                                                keyboardType = KeyboardType.Decimal,
-                                                imeAction = ImeAction.Done
-                                            ),
-                                            keyboardActions = KeyboardActions(
-                                                onDone = { focusManager.clearFocus() }
-                                            )
+                                            trailingIcon = {
+                                                Icon(
+                                                    imageVector = Icons.Default.Edit,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                            }
                                         )
                                     }
                                 }
@@ -336,7 +307,6 @@ fun RatearContaScreen(
                                 Switch(
                                     checked = incluirTaxaServico,
                                     onCheckedChange = {
-                                        focusManager.clearFocus()
                                         incluirTaxaServico = it
                                         prefs.edit()
                                             .putBoolean(keyIncluirTaxa, it)
@@ -366,6 +336,61 @@ fun RatearContaScreen(
             }
         }
     }
+
+    // --- Diálogo para edição da taxa de serviço ---
+    if (mostrarDialogoTaxa) {
+        var taxaTemp by remember(mostrarDialogoTaxa) { mutableStateOf(taxaPercentualTexto) }
+
+        fun salvarTaxa() {
+            taxaPercentualTexto = taxaTemp
+            prefs.edit().putString(keyTaxaPercentual, taxaTemp).apply()
+            mostrarDialogoTaxa = false
+        }
+
+        AlertDialog(
+            onDismissRequest = { mostrarDialogoTaxa = false },
+            title = { Text(stringResource(R.string.label_service_fee)) },
+            text = {
+                OutlinedTextField(
+                    value = taxaTemp,
+                    onValueChange = { input ->
+                        val filtrado = buildString {
+                            var separadorUsado = false
+                            for (ch in input) {
+                                if (ch.isDigit()) {
+                                    append(ch)
+                                } else if ((ch == '.' || ch == ',') && !separadorUsado) {
+                                    append(ch)
+                                    separadorUsado = true
+                                }
+                            }
+                        }.take(6)
+                        taxaTemp = filtrado
+                    },
+                    singleLine = true,
+                    suffix = { Text(stringResource(R.string.label_service_fee_percent)) },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Decimal,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = { salvarTaxa() }
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { salvarTaxa() }) {
+                    Text(stringResource(R.string.btn_save_changes))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { mostrarDialogoTaxa = false }) {
+                    Text(stringResource(R.string.btn_cancel))
+                }
+            }
+        )
+    }
 }
 
 @Composable
@@ -392,7 +417,13 @@ private fun PessoaExtratoCard(
     }
     val totalPessoaFinal = (subtotalPessoa + taxaPessoa).arredondarCentavos()
 
-    val itensDaPessoa = remember(itemRateio, totalPessoasNaMesa, despesasNaMesa) {
+    val itensDaPessoa = remember(
+        itemRateio,
+        totalPessoasNaMesa,
+        despesasNaMesa,
+        templateRateio,
+        templateIndividual
+    ) {
         if (totalPessoasNaMesa <= 0) return@remember emptyList()
 
         despesasNaMesa.mapNotNull { despesa ->
